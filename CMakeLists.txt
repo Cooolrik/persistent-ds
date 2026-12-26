@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.30)
 project(pds VERSION 0.1.0 DESCRIPTION "Persistent Data Storage" LANGUAGES CXX)
 
 option(PDS_BUILD_TESTS "Download GoogleTest and build the tests" ${PROJECT_IS_TOP_LEVEL})
-option(PDS_BUILD_EXPERIMENT "Build the hand-written Mesh experiment in experiment/" ${PROJECT_IS_TOP_LEVEL})
 
 # Hash libraries to build in. Hashes are stored as multihashes, so they name their algorithm.
 # The hash used for new objects is chosen at run time, from the ones built in.
@@ -23,7 +22,3 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 include(cmake/Dependencies.cmake)
 
 add_subdirectory(src/cpp)
-
-if(PDS_BUILD_EXPERIMENT)
-    add_subdirectory(experiment)
-endif()

@@ -15,7 +15,7 @@ their own data containers; they combine the pds building blocks into their items
 | Item | A table of named fields, each a value type, a built-in item type or another item | User |
 | Entity | The top-level item, with all the items it owns, stored as one file | User |
 
-The lists come from [persistent-ds](https://github.com/Cooolrik/persistent-ds): `element_types.h`,
+The lists come from [persistent-ds](https://github.com/Cooolrik/persistent-ds-old): `element_types.h`,
 `container_types.h` and the type lists in `CodeGen/CodeGeneratorHelpers.py`, with the names of the
 `mfm3` branch and the changes listed at the end.
 
