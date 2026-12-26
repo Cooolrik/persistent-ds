@@ -1,0 +1,149 @@
+(* Grammar of the pds schema language, used in .pds files.
+
+   Notation (ISO EBNF):
+     =       defines a rule          |      separates choices
+     [ x ]   x is optional           { x }  x repeats zero or more times
+     ( x )   groups                  "x"    literal text
+     ? x ?   described in words      ;      ends a rule
+
+   Whitespace and comments may appear between any two tokens. The rules that the grammar cannot
+   express, such as which attributes fit which fields, are listed in index.md. *)
+
+
+(* ---- File ---- *)
+
+schema              = { include } , { declaration } ;
+
+include             = "include" , string , ";" ;
+
+declaration         = namespace | entity | item ;
+
+namespace           = "namespace" , namespace_name , ";" ;
+
+entity              = { doc_comment } , "entity" , type_name , body ;
+
+item                = { doc_comment } , "item" , type_name , body ;
+
+body                = "{" , { field } , "}" ;
+
+
+(* ---- Fields ---- *)
+
+field               = { doc_comment } ,
+                      field_name , ":" , field_type ,
+                      [ "=" , default_value ] ,
+                      [ attributes ] ,
+                      ";" ;
+
+field_type          = element_type
+                    | container , "<" , element_type , ">"
+                    | built_in_item
+                    | item_reference ;
+
+default_value       = number | "true" | "false" ;
+
+attributes          = "(" , attribute , { "," , attribute } , ")" ;
+
+attribute           = "deprecated"
+                    | "optional"
+                    | "size" , ":" , field_name
+                    | "in" , ":" , field_name
+                    | "acyclic"
+                    | "rooted"
+                    | "single_root"
+                    | "zero_keys"
+                    | "null_entities" ;
+
+
+(* ---- Containers ---- *)
+
+(* The None container has no name: a field of only an element type holds exactly one value. *)
+container           = "OptionalValue"
+                    | "Vector"
+                    | "OptionalVector"
+                    | "IdxVector"
+                    | "OptionalIdxVector" ;
+
+
+(* ---- Built-in item types ---- *)
+
+built_in_item       = "ItemTable" , "<" , key_type , "," , item_value , ">"
+                    | "DirectedGraph" , "<" , key_type , ">"
+                    | "BidirectionalMap" , "<" , key_type , "," , key_type , ">"
+                    | "IndexedVector" , "<" , ( element_type | item_reference ) , ">"
+                    | "Varying"
+                    | "OpaqueBinaryBlob" ;
+
+(* The value of an ItemTable is an item: a user item or a built-in item type, never a value type. *)
+item_value          = built_in_item | item_reference ;
+
+key_type            = "ItemRef" | integer_type | "String" | "Uuid" ;
+
+(* An item declared in this or an included file. A name without a namespace is looked up in the
+   namespace of the file that uses it. *)
+item_reference      = qualified_type_name ;
+
+
+(* ---- Element types (54) ---- *)
+
+element_type        = scalar_type
+                    | vector_type
+                    | matrix_type
+                    | quaternion_type
+                    | "Uuid"
+                    | "Hash"
+                    | "EntityRef" , "<" , qualified_type_name , ">"
+                    | "String"
+                    | "ItemRef" ;
+
+scalar_type         = "Bool" | integer_type | "Float" | "Double" ;
+
+integer_type        = "I8" | "I16" | "I32" | "I64"
+                    | "U8" | "U16" | "U32" | "U64" ;
+
+vector_type         = "FVec2" | "DVec2" | "FVec3" | "DVec3" | "FVec4" | "DVec4"
+                    | "I8Vec2" | "I16Vec2" | "I32Vec2" | "I64Vec2"
+                    | "I8Vec3" | "I16Vec3" | "I32Vec3" | "I64Vec3"
+                    | "I8Vec4" | "I16Vec4" | "I32Vec4" | "I64Vec4"
+                    | "U8Vec2" | "U16Vec2" | "U32Vec2" | "U64Vec2"
+                    | "U8Vec3" | "U16Vec3" | "U32Vec3" | "U64Vec3"
+                    | "U8Vec4" | "U16Vec4" | "U32Vec4" | "U64Vec4" ;
+
+matrix_type         = "FMat2" | "DMat2" | "FMat3" | "DMat3" | "FMat4" | "DMat4" ;
+
+quaternion_type     = "FQuat" | "DQuat" ;
+
+
+(* ---- Names ---- *)
+
+(* Entities and items: PascalCase, without "_", because "_" separates the parts of the names of
+   composite tables. *)
+type_name           = upper , { upper | lower | digit } ;
+
+qualified_type_name = [ namespace_name , "." ] , type_name ;
+
+(* Fields: snake_case, as in .fbs files. *)
+field_name          = lower , { lower | digit | "_" } ;
+
+(* Namespaces: lower case. *)
+namespace_name      = namespace_part , { "." , namespace_part } ;
+namespace_part      = lower , { lower | digit | "_" } ;
+
+
+(* ---- Tokens ---- *)
+
+string              = '"' , { ? any character except '"' and a line break ? } , '"' ;
+
+number              = [ "-" | "+" ] , digits , [ "." , digits ] , [ exponent ] ;
+exponent            = ( "e" | "E" ) , [ "-" | "+" ] , digits ;
+digits              = digit , { digit } ;
+
+doc_comment         = "///" , { ? any character except a line break ? } , line_break ;
+
+(* A line comment starts with "//" but not "///". It is ignored, like whitespace. *)
+comment             = "//" , { ? any character except a line break ? } , line_break ;
+
+upper               = ? "A" to "Z" ? ;
+lower               = ? "a" to "z" ? ;
+digit               = ? "0" to "9" ? ;
+line_break          = ? a line feed, optionally after a carriage return ? ;
