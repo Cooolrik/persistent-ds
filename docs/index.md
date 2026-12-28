@@ -12,7 +12,7 @@ The first implementation is written in C++.
 
 ## Terms
 
-pds uses the terms of its predecessor, [persistent-ds](https://github.com/Cooolrik/persistent-ds).
+pds uses the terms of its predecessor, [persistent-ds](https://github.com/Cooolrik/persistent-ds-old).
 
 | Term | Meaning |
 |------|---------|
@@ -423,6 +423,5 @@ To leave out a hash library, configure with `-DPDS_WITH_XXHASH=OFF` or `-DPDS_WI
 | `docs/` | Documentation |
 | `docs/language/` | The pds schema language: its documentation and grammar |
 | `docs/types/` | One document per planned data structure |
-| `experiment/` | Throw-away C++ code that tries out the decided structure, with a Mesh example |
 | `src/` | Source files, one folder per language |
 | `src/cpp/` | C++ implementation |
